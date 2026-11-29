@@ -1,0 +1,7 @@
+name: buscaminas
+description: Juego de Buscaminas en Dart.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
