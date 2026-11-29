@@ -1,4 +1,3 @@
-
 class Tile {
   bool hasMine;
   bool isRevealed;
