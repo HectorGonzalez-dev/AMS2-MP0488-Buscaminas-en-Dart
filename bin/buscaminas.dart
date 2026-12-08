@@ -16,12 +16,22 @@ void main() {
   // Help is deferred so it appears under the board on the next turn.
   bool pendingHelp = false;
 
+  // Tries made by the player so far (flags, cheats and help don't count).
+  int moves = 0;
+
   while (true) {
     print(board);
 
-    // A revealed mine ends the game; show the final board and stop.
+    // A revealed mine ends the game; show the final board and the result.
     if (board.gameOver) {
-      print('Fi del joc.');
+      print('Has perdut!');
+      print('Número de tirades: $moves');
+      break;
+    }
+
+    // Every safe tile is open: the player wins and the program ends.
+    if (board.hasWon) {
+      print('Has guanyat!');
       break;
     }
 
@@ -79,7 +89,8 @@ void main() {
     final wantsFlag = parts.length == 2 && flagWords.contains(parts[1]);
 
     if (parts.length == 1) {
-      // The board decides itself whether this is still the first play.
+      // Selecting a cell counts as a try; the board decides about first play.
+      moves++;
       board.reveal(row, column, board.isFirstPlay, true);
     } else if (wantsFlag) {
       board.toggleFlag(row, column);

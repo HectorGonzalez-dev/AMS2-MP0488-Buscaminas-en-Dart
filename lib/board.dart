@@ -14,6 +14,11 @@ class Board {
   // When true, the game is over and main should stop the loop.
   bool gameOver = false;
 
+  // True when every tile without a mine has been revealed.
+  bool get hasWon => tiles.every(
+    (row) => row.every((tile) => tile.hasMine || tile.isRevealed),
+  );
+
   // True while no tile has been revealed yet, so the first play is always safe.
   bool get isFirstPlay =>
       tiles.every((row) => row.every((tile) => !tile.isRevealed));
@@ -24,9 +29,15 @@ class Board {
   void reveal(int row, int column, bool isFirstPlay, bool isFromUser) {
     final tile = tiles[row][column];
 
-    // Tiles that are already open or protected by a flag are left alone.
-    // This also stops the cascade below from going round in circles.
-    if (tile.isRevealed || tile.isFlagged) return;
+    // Already open: nothing to do.
+    if (tile.isRevealed) return;
+
+    // Flags only protect tiles from the recursive cascade. A direct command
+    // opens the tile anyway, even if the player had flagged it.
+    if (tile.isFlagged && !isFromUser) return;
+
+    // Opening a flagged tile explicitly takes the flag off.
+    tile.isFlagged = false;
 
     if (tile.hasMine) {
       if (isFirstPlay) {
@@ -36,9 +47,8 @@ class Board {
         tiles[freeTile[0]][freeTile[1]].hasMine = true;
         tile.hasMine = false;
       } else if (isFromUser) {
-        // The player opened a mine: the game ends and the board is drawn
-        // with every mine visible (see toString).
-        print('Has destapat una mina!');
+        // The player opened a mine: the game ends and main prints the
+        // result under the final board (see toString).
         gameOver = true;
         return;
       } else {
