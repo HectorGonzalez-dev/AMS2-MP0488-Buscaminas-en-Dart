@@ -1,10 +1,11 @@
 import 'tile.dart';
 
 class Board {
-  int rows;
-  int columns;
+  final int rows;
+  final int columns;
   List<List<Tile>> tiles;
 
+  // rows and columns are fixed: tiles is created once with their size.
   Board({this.rows = 10, this.columns = 10})
     : tiles = List.generate(rows, (_) => List.generate(columns, (_) => Tile()));
 
