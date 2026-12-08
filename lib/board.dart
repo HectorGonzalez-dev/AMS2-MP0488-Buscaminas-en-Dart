@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'tile.dart';
 
 class Board {
@@ -26,18 +28,39 @@ class Board {
     cheatMode = !cheatMode;
   }
 
-  void spawnTestMines() {
-    tiles[1][1].hasMine = true;
-    tiles[4][3].hasMine = true;
+  void spawnMines() {
+    List<List<List<int>>> quadrants = _getQuadrants();
+    final random = Random();
 
-    tiles[6][2].hasMine = true;
-    tiles[9][4].hasMine = true;
+    for (int i = 0; i < quadrants.length; i++) {
+      for (int j = 0; j < 2; j++) {
+        final randomIndex = random.nextInt(quadrants[i].length);
+        final choosed = quadrants[i].removeAt(randomIndex);
 
-    tiles[2][6].hasMine = true;
-    tiles[4][9].hasMine = true;
+        tiles[choosed[0]][choosed[1]].hasMine = true;
+      }
+    }
+  }
 
-    tiles[7][7].hasMine = true;
-    tiles[9][9].hasMine = true;
+  List<List<List<int>>> _getQuadrants() {
+    final int mid = size ~/ 2;
+    List<List<List<int>>> quadrantsCoords = [[],[],[],[]];
+
+    for (int r = 0; r < size; r++) {
+      for (int c = 0; c < size; c++) {
+        if (r < mid && c < mid) {
+          quadrantsCoords[0].add([r,c]);
+        } else if (r < mid && c >= mid) {
+          quadrantsCoords[1].add([r,c]);
+        } else if (r >= mid && c < mid) {
+          quadrantsCoords[2].add([r,c]);
+        } else {
+          quadrantsCoords[3].add([r,c]);
+        }
+      }
+    }
+
+    return quadrantsCoords;
   }
 
   @override

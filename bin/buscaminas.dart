@@ -10,7 +10,7 @@ const flagWords = {'flag', 'bandera'};
 void main() {
   // The board is always 10x10.
   final board = Board();
-  board.spawnTestMines();
+  board.spawnMines();
 
   // Main game loop: show the board, read a command, apply it, repeat.
   // Help is deferred so it appears under the board on the next turn.
