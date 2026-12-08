@@ -19,6 +19,12 @@ void main() {
   while (true) {
     print(board);
 
+    // A revealed mine ends the game; show the final board and stop.
+    if (board.gameOver) {
+      print('Fi del joc.');
+      break;
+    }
+
     // Show the help requested on the previous turn, under the board.
     if (pendingHelp) {
       printHelp();
@@ -73,7 +79,8 @@ void main() {
     final wantsFlag = parts.length == 2 && flagWords.contains(parts[1]);
 
     if (parts.length == 1) {
-      board.reveal(row, column);
+      // The board decides itself whether this is still the first play.
+      board.reveal(row, column, board.isFirstPlay, true);
     } else if (wantsFlag) {
       board.toggleFlag(row, column);
     } else {
