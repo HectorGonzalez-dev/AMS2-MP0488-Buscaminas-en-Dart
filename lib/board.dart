@@ -1,24 +1,16 @@
-import 'dart:io';
-
 import 'tile.dart';
 
 class Board {
-  // The board can never be larger than this.
-  static const int maxSize = 10;
+  // The board is always 10x10, so no size can be passed in.
+  static const int size = 10;
 
-  final int rows;
-  final int columns;
-  late final List<List<Tile>> tiles;
+  final List<List<Tile>> tiles;
 
-  Board({this.rows = 10, this.columns = 10}) {
-    // Refuse oversized boards before creating the tiles.
-    if (rows > maxSize || columns > maxSize) {
-      print('Error: el tauler no pot ser més gran de $maxSize x $maxSize.');
-      exit(1);
-    }
+  // When true, a second board with the mines revealed is drawn as well.
+  bool cheatMode = false;
 
-    tiles = List.generate(rows, (_) => List.generate(columns, (_) => Tile()));
-  }
+  Board()
+    : tiles = List.generate(size, (_) => List.generate(size, (_) => Tile()));
 
   // TODO: implement the real game actions.
   void reveal(int row, int column) {
@@ -29,39 +21,68 @@ class Board {
     print('TODO: bandera ($row, $column)');
   }
 
+  // Turns the cheat view (mines revealed) on or off.
   void toggleCheat() {
-    print('TODO: trampes');
+    cheatMode = !cheatMode;
   }
 
   void spawnTestMines() {
+    tiles[1][1].hasMine = true;
+    tiles[4][3].hasMine = true;
 
+    tiles[6][2].hasMine = true;
+    tiles[9][4].hasMine = true;
+
+    tiles[2][6].hasMine = true;
+    tiles[4][9].hasMine = true;
+
+    tiles[7][7].hasMine = true;
+    tiles[9][9].hasMine = true;
   }
 
   @override
   String toString() {
-    // Two characters of margin so the row letters line up above the cells.
-    String result = '  ';
+    final normal = _render(showMines: false);
+    if (!cheatMode) return normal.join('\n') + '\n';
+
+    // With the cheat on, draw a second copy with the mines revealed to the right.
+    final cheat = _render(showMines: true);
+
+    final result = StringBuffer();
+    for (int i = 0; i < normal.length; i++) {
+      result.writeln('${normal[i]}   ${cheat[i]}');
+    }
+    return result.toString();
+  }
+
+  // Builds the board line by line, with or without the mines visible.
+  List<String> _render({required bool showMines}) {
+    final List<String> lines = [];
 
     // Column numbers across the top, aligned with the cells below.
-    for (int j = 0; j < columns; j++) {
-      result += j.toString().padRight(2);
+    final header = StringBuffer('  ');
+    for (int j = 0; j < size; j++) {
+      header.write(j.toString().padRight(2));
     }
-    result += '\n';
+    lines.add(header.toString());
 
-    for (int i = 0; i < rows; i++) {
+    for (int i = 0; i < size; i++) {
       // Row letter on the left ('A' for row 0, 'B' for row 1, ...).
-      result += String.fromCharCode('A'.codeUnitAt(0) + i) + ' ';
+      final line = StringBuffer(String.fromCharCode('A'.codeUnitAt(0) + i) + ' ');
 
-      for (int j = 0; j < columns; j++) {
-        if (!tiles[i][j].isRevealed) {
-          result += '· ';
+      for (int j = 0; j < size; j++) {
+        final tile = tiles[i][j];
+        if (showMines && tile.hasMine) {
+          line.write('* ');
+        } else if (!tile.isRevealed) {
+          line.write('· ');
         } else {
-          result += '  ';
+          line.write('  ');
         }
       }
-      result += '\n';
+      lines.add(line.toString());
     }
 
-    return result;
+    return lines;
   }
 }

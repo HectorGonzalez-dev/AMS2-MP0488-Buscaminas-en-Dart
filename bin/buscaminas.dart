@@ -8,12 +8,23 @@ const cheatWords = {'cheat', 'trampes'};
 const flagWords = {'flag', 'bandera'};
 
 void main() {
-  // The game starts with a fixed 6x10 board.
-  final board = Board(rows: 6, columns: 10);
+  // The board is always 10x10.
+  final board = Board();
+  board.spawnTestMines();
 
   // Main game loop: show the board, read a command, apply it, repeat.
+  // Help is deferred so it appears under the board on the next turn.
+  bool pendingHelp = false;
+
   while (true) {
     print(board);
+
+    // Show the help requested on the previous turn, under the board.
+    if (pendingHelp) {
+      printHelp();
+      pendingHelp = false;
+    }
+
     stdout.write('Escriu una comanda: ');
 
     // End of input (e.g. Ctrl+D) closes the game.
@@ -29,9 +40,9 @@ void main() {
     final parts = trimmed.split(RegExp(r'\s+'));
     final first = parts.first;
 
-    // "help" / "ajuda": print the command list.
+    // "help" / "ajuda": show the command list under the next board.
     if (helpWords.contains(first)) {
-      printHelp();
+      pendingHelp = true;
       continue;
     }
 
@@ -52,7 +63,8 @@ void main() {
     final column = coords[1];
 
     // Reject coordinates that fall outside the board.
-    if (row < 0 || row >= board.rows || column < 0 || column >= board.columns) {
+    // Digits are always non-negative, so only the upper bounds matter.
+    if (row >= Board.size || column >= Board.size) {
       print('Fora del tauler.');
       continue;
     }
@@ -74,12 +86,16 @@ void main() {
 /// when the token is not a valid coordinate.
 List<int>? parseCoordinates(String token) {
   final text = token.trim().toUpperCase();
-  // A coordinate is one letter followed by one or two digits (e.g. "B2", "J10").
-  if (!RegExp(r'^[A-Z][0-9]{1,2}$').hasMatch(text)) return null;
+  // A coordinate is one letter followed by any number of digits (e.g. "B2").
+  // Digits that are too large simply fall outside the board later on.
+  if (!RegExp(r'^[A-Z][0-9]+$').hasMatch(text)) return null;
 
   // 'A' becomes row 0, 'B' row 1, and so on.
   final row = text.codeUnitAt(0) - 'A'.codeUnitAt(0);
-  final column = int.parse(text.substring(1));
+
+  // tryParse returns null for numbers too big to fit in an int, which are
+  // certainly outside the board, so report them as an out-of-range column.
+  final column = int.tryParse(text.substring(1)) ?? Board.size;
 
   return [row, column];
 }
